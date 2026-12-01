@@ -1,0 +1,6 @@
+interface:
+  display_name: "Project Harness"
+  short_description: "Plan, execute, and hand off project work safely"
+  default_prompt: "Use $project-harness to initialize or continue this repository with a contract-driven, checkpointed workflow."
+policy:
+  allow_implicit_invocation: true
