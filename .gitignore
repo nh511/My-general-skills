@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.harness-backup/
+
+# Evidence publication temporary files
+.harness-evidence-*.tmp
+.harness-failed-evidence/

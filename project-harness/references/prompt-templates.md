@@ -1,44 +1,17 @@
 # Prompt templates
 
-These are short wrappers around the skill. Replace placeholders; do not paste the whole project history.
+## Lite
 
-## Bootstrap
+Use project-harness in lite mode. Goal: <small change>. Do not initialize the full memory layer. Implement only this change, run the smallest meaningful check, report scope and result, then stop.
 
-```text
-Use $project-harness in bootstrap mode.
+## Standard task
 
-Project root: <path>
-User goal: <one paragraph>
+Use project-harness in standard mode. Project: <path>. Task: <id/name>. Check live Git and user changes, read the task acceptance and direct dependencies, implement and verify only this slice, update state/checkpoint if needed, then stop.
 
-First inspect only the root and existing project docs. Ask targeted high-impact questions before implementation. Do not write business code, commit, or push yet.
-After confirmation, create/update the repository memory layer, task plan, contracts index, and first-task recommendation. State assumptions, non-goals, risks, and unresolved investigations.
-```
+## Full bootstrap
 
-## One task
+Use project-harness in full bootstrap mode. Project: <path>. Clarify purpose, MVP, non-goals, constraints, and acceptance before business implementation. Confirm the plan, then create only necessary artifacts.
 
-```text
-Use $project-harness in task mode.
+## Handoff/review
 
-Project root: <path>
-Only task: <ID> <name>
-
-Check live Git first. Read the state card, active checkpoint, selected acceptance row, and direct contracts. Implement and verify only this vertical slice. Preserve user changes, count failures across sessions, update evidence/status/checkpoint, and stop at the task boundary. Commit or push only if already authorized.
-```
-
-## Handoff or new machine
-
-```text
-Use $project-harness in handoff mode.
-
-Project root: <path>
-Revalidate the live Git, toolchain, dependencies, and clean-checkout assumptions. Read the current state card and active checkpoint. Do not infer success from old paths or cached commit claims. Report what is verified, what is only historical, and the exact next action.
-```
-
-## Review
-
-```text
-Use $project-harness in review mode.
-
-Project root: <path>
-Review <task/phase> against its acceptance contract and current evidence. Do not modify code unless explicitly asked. Identify contradictions, stale status, missing evidence, scope creep, and the smallest corrective action.
-```
+Use project-harness to review or resume <task>. Recheck Git, environment, dependencies, and evidence. Distinguish verified facts from history and report the next authorized action. Do not reset attempt counts or broaden scope.

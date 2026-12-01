@@ -1,174 +1,119 @@
-﻿# My General Skills
+# Project Harness Skill — enhanced
 
-这是用于保存个人 Codex Skills 的通用仓库。
+This version combines a concise repository workflow with executable safeguards: right-sized Lite/Standard/Full modes, preflight inspection, safe scaffolding, strict structural validation, and recorded verification evidence.
 
-## 当前 Skill
+## Current Release
 
-### `project-harness`
+The repository's canonical skill is `project-harness/`. The directory name is intentionally unchanged so existing Codex references continue to use `$project-harness`.
 
-`project-harness` 用于把一个新项目或正在开发的项目，组织成**需求澄清、仓库记忆层、可验收任务、跨会话交接和阶段发布**的完整工作流。
+This iteration adds:
 
-它解决的主要问题：
+- Lite, Standard, Full, and Auto workflows;
+- Git/filesystem/protected preflight inspection;
+- manifest-backed SHA-256 protection for generated files;
+- strict task, evidence, checkpoint, and BLOCKED-state validation;
+- bounded stdout/stderr capture with failure classification;
+- atomic, non-overwriting evidence publication;
+- Web, Android, Unreal Engine, and multi-agent guidance.
 
-- 不在需求未明确时盲目编写业务代码；
-- 不依赖聊天记录保存项目状态；
-- 不让模型每次遍历整个仓库；
-- 不把一个过大的目标一次性塞进同一个会话；
-- 不把部分实现误标为完成；
-- 不因新开会话而丢失任务进度、失败次数和下一步动作。
 
-## 安装
+## Use
 
-将需要的 Skill 目录复制到 Codex 的 Skills 目录，例如：
+```powershell
+python project-harness/scripts/preflight.py <project> --json
+python project-harness/scripts/init_harness.py <project> --mode auto --dry-run
+python project-harness/scripts/init_harness.py <project> --mode lite --project-type prototype --risk-level low
+python project-harness/scripts/validate_harness.py <project> --json
+python project-harness/scripts/validate_harness.py <project> --strict --json
+python project-harness/scripts/run_verification.py --task TASK-001 --project-root <project> --risk-level medium -- python -m unittest
+```
+
+`validate_harness.py` checks structure and evidence references; it does not execute commands. `--strict` treats unresolved placeholders and incomplete acceptance as failures, so a fresh scaffold should be reviewed before strict validation. `run_verification.py` executes only the explicit command after `--` and writes a new JSON record under `docs/evidence/`. It does not prove product acceptance by itself.
+
+## Modes
+
+## Install In Codex
+
+Copy the `project-harness/` directory to:
 
 ```text
 <CODEX_HOME>/skills/project-harness/
 ```
 
-本机默认安装位置通常是：
+On Windows, the usual destination is:
 
 ```text
-C:\Users\<用户名>\.codex\skills\project-harness\
+C:\Users\<username>\.codex\skills\project-harness\
 ```
 
-安装后建议新开一个 Codex 会话，使 Skill 列表重新加载。
+Restart or open a new Codex conversation after installation. The skill is explicitly invoked with `$project-harness`; implicit invocation is disabled.
 
-## 使用方式
 
-### 新项目初始化
+- **Lite**: creates only `TASK.md` with a Task ID; suitable for a bounded, reversible change.
+- **Standard**: creates the core project brief, task status, state, and decisions.
+- **Full**: adds stable rules, development plan, checkpoints, evidence, contracts, and environment handoff.
+- **Auto**: recommends a mode from existing structure and risk; review the result before writing. Existing Standard/Full/Lite modes cannot be changed with `--force`; use an explicit migration plan.
 
-```text
-使用 $project-harness，进入 bootstrap 模式。
+Use the smallest mode that preserves safety. If the project has substantial user changes, preflight may identify protected mode; inspect before editing. A non-Git project is supported in filesystem mode, but cannot claim commits, branches, remotes, or clean-checkout evidence.
 
-项目目录：<项目路径>
+## Safety
 
-先分析项目并通过有限轮次的 grilling me 澄清目标、MVP、非目标、约束和验收标准。
-暂时不要编写业务代码、提交或推送。
-确认需求后，再创建仓库记忆层、任务计划、契约目录和第一个任务建议。
-```
+Initialization is scaffolding, not completed planning. `.harness-manifest.json` stores SHA-256 baselines. Existing files are skipped by default; `--force` only replaces marked files whose manifest baseline still matches, then creates a timestamped backup. Edited or untracked generated files are protected. Keep the manifest with the harness; legacy marker-only files are not silently adopted. Single-file writes use atomic replacement, but the complete initialization is not a multi-file transaction; inspect any `PARTIAL_SCAFFOLD` error before retrying. Paths are checked to remain inside the project root. Do not overwrite user work, publish secrets, force-push, or claim DONE without current acceptance evidence.
 
-### 执行单个任务
+## Requirements and tests
 
-```text
-使用 $project-harness，进入 task 模式。
-
-项目目录：<项目路径>
-本次唯一任务：<任务编号和名称>
-
-先检查实时 Git 状态，读取项目状态卡、活动 checkpoint、任务验收条件和直接上下游契约。
-只实现并验收这个垂直目标，完成后停止，不自动开始下一个任务。
-```
-
-### 换电脑或新会话恢复
-
-```text
-使用 $project-harness，进入 handoff 模式。
-
-项目目录：<项目路径>
-
-重新核对实时 Git、工具链、依赖和干净副本假设。
-读取当前状态卡和活动 checkpoint。
-区分已验证事实、历史记录和待复验内容，报告下一步精确动作。
-```
-
-### 任务或阶段审查
-
-```text
-使用 $project-harness，进入 review 模式。
-
-项目目录：<项目路径>
-审查：<任务或阶段>
-
-对照验收契约和当前证据，检查状态过期、证据缺失、范围扩大、契约冲突和最小修正方案。
-除非明确要求，不修改业务代码。
-```
-
-## 推荐的仓库记忆层
-
-Skill 会根据项目情况创建或维护以下类型的文件。文件名可以沿用已有项目约定，不要求所有项目完全相同。
-
-| 文件或目录 | 作用 |
-|---|---|
-| `AGENTS.md` | 稳定工作规则、架构边界、验证入口和文档导航 |
-| `PROJECT_BRIEF.md` | 项目目的、用户、MVP、非目标和成功标准 |
-| `DEVELOPMENT_PLAN.md` | 阶段、依赖、任务契约和集成门禁 |
-| `TASK_STATUS.md` | 唯一任务状态台账 |
-| `PROJECT_STATE.md` | 当前阶段、活动目标、阻塞和恢复指针 |
-| `DECISIONS.md` | 持久化架构决策及其理由 |
-| `docs/contracts/` | API、Schema、所有权、不变量和兼容性契约 |
-| `docs/sessions/` | 单任务 checkpoint 和跨会话交接 |
-| `docs/evidence/` | 验收摘要、命令、版本、退出码和证据链接 |
-| `ENVIRONMENT_HANDOFF.md` | 换电脑或换环境时的恢复说明 |
-
-核心原则是：
-
-```text
-Skill 保存“如何工作”
-仓库文档保存“这个项目是什么、现在做到哪里”
-代码和测试证明“实际实现和验证了什么”
-```
-
-## 工作流原则
-
-1. 先澄清高影响需求，再制定计划；低风险细节可以记录假设。
-2. 一个会话默认只处理一个连贯、可验收的垂直目标。
-3. 任务之间通过接口契约、Schema、代码和测试连接。
-4. 会话之间通过 `PROJECT_STATE.md` 和 checkpoint 交接。
-5. 先搜索符号和读取最小相关文件，再沿具体依赖扩大阅读。
-6. 区分已实现、已验证、已提交、已推送和目标环境已验收。
-7. 失败要记录根因和重试次数，不能靠放宽测试或修改期望值掩盖。
-8. 任务完成后进行直接集成验证，阶段结束后进行阶段门禁，最后再做整体产品验收。
-9. 不覆盖用户已有修改，不修改全局配置，不强制推送。
-10. 新开会话不能重置失败次数，也不能绕过阻塞任务。
-
-## 目录结构
-
-```text
-project-harness/
-├── SKILL.md
-├── agents/
-│   └── openai.yaml
-├── references/
-│   ├── artifact-contracts.md
-│   ├── prompt-templates.md
-│   ├── questioning.md
-│   ├── task-and-checkpoint.md
-│   └── verification-and-release.md
-└── scripts/
-    ├── init_harness.py
-    └── validate_harness.py
-```
-
-### 辅助脚本
-
-在项目根目录初始化通用记忆层：
+Python 3.10+; standard library only. Git is optional. Install by copying only the `project-harness` directory into the host's skills directory; loading behavior is host-specific and has not been tested in a live Codex session.
 
 ```powershell
-python project-harness/scripts/init_harness.py <项目目录>
+python -B -m unittest discover -s project-harness/tests -v
+python -m compileall -q project-harness/scripts
 ```
 
-脚本默认不会覆盖已经存在的文件。使用 `--force` 前应先备份并审查现有文档。
+Local Windows verification: 78 tests passed. Basic Ruff static checks and syntax checks passed. CI is configured for Windows/Linux and Python 3.10/3.12 but has not been executed on GitHub here. Compile checks may create caches; `.gitignore` excludes them. Developer checks use `python -m pip install ruff==0.17.6` and `python -m ruff check --no-cache project-harness`; Ruff is not a runtime dependency. Keep the complete `scripts/` directory together: `harness_manifest.py` is the shared schema/path helper used by initialization and validation.
 
-检查记忆层的最小结构和状态表：
+Evidence JSON is intended to be versioned after review, not globally ignored. Keep raw logs, secrets, and bulky diagnostics out of Git. Normal validation requires boolean `passed` and integer (not bool/float) `exit_code`; `--strict` additionally requires schema version, a nonempty command list, task, working directory, and ordered timezone-aware timestamps. Lite compares evidence task identity when Task ID is present; new templates include it. Old Lite files without Task ID retain weaker identity checking until manually upgraded.
 
-```powershell
-python project-harness/scripts/validate_harness.py <项目目录>
+Capture uses fixed 4096-byte reads and per-stream fixed-size byte buffers, no unbounded log queue or line accumulation. Console stdout/stderr remain separate and unredacted; saved fragments receive heuristic redaction and a 4096-byte cap. Truncated fragments can omit redaction context: review them before sharing. Process-tree cleanup on timeout is best effort, not containment.
+
+On Windows, explicitly use the executable suitable for the command (for example `npm.cmd` rather than relying on shell alias resolution). Commands run without an implicit shell. Evidence stores command arguments, so never pass credentials on the command line. By default command output stays in the terminal and is not saved; add `--capture-output` to save redacted head/tail fragments of at most 4KB each. Failure classes are `IMPLEMENTATION_FAILURE`, `VERIFICATION_FAILURE`, `EXTERNAL_BLOCKER`, `AUTHORIZATION_BLOCKER`, `PRODUCT_DECISION_BLOCKER`, `FLAKY_FAILURE`, `TIMEOUT`, and `UNCLASSIFIED_FAILURE`; a user-supplied class is a diagnosis, not automatic proof. Uninitialized projects report `state: uninitialized`; normal inspection returns exit code 0 for status discovery, while `--strict` returns failure until initialized.
+
+Review `CHANGELOG.md` for provenance, safety limits, and known limitations. Evidence is not signed, may be edited, and does not automatically establish freshness or product acceptance.
+
+## Evidence layout and publication
+
+New Lite templates separate `## Evidence` (JSON verification links) from `## Notes` (assumptions, blockers, ordinary references). An explicitly empty Evidence section is not filled from Notes. Legacy Lite documents without that section may still use JSON links in Notes. Mixed Lite/Standard task records are reported as `MIXED_HARNESS_RECORDS`. Legacy Full projects with a task index and development plan are recognized without a Mode marker.
+
+Short captured output is stored only in `*_head`; `*_tail` is empty unless output exceeds the buffer limit. Before execution, obvious `sk-`, `ghp_`, and `github_pat_` credential-shaped arguments are rejected; this is heuristic, not a comprehensive secret detector.
+
+Evidence is written and flushed to a same-directory staging file, then published through an exclusive hard link. Filesystems without hard-link support fail closed and retain the complete staging path for recovery. No existing file is replaced. Review `.harness-evidence-*.tmp` before manually recovering or deleting it. This repository ignores those temporary files; the tool does not automatically edit the managed project's `.gitignore`, so add the same ignore pattern there when appropriate.
+
+Strict/Full validation also checks manifest schema version `1`, supported mode, canonical project-relative POSIX paths, 64-hex SHA-256 format, listed file existence, path boundaries, and generated documents missing a baseline. A hash mismatch or missing baseline is reported as a warning because normal document editing is expected; malformed manifests, unsupported versions, path errors, mode conflicts, and missing listed files are errors. This is a baseline/overwrite check, not a tamper-proof signature. Standard/Full BLOCKED rows in strict mode require `reason: ...; next action: ...`; Lite Notes follow the same rule. Evidence records include `capture_complete`, `tree_cleanup`, `publication_status`, and (on failed publication) a machine-readable summary; a preserved `.harness-evidence-*.tmp` is recovery material, not a successful published evidence file. Ordinary project files without marker/mode/manifest are treated as ambiguous and never silently initialized.
+
+## Strict BLOCKED checks
+
+Only `--strict` adds the following blocker checks, consistently across Lite Notes and Standard/Full blocker cells:
+
+- Missing or empty reason/action fields: `BLOCKED_WITHOUT_ACTION` (empty blocker records retain `BLOCKED_WITHOUT_REASON`).
+- Clearly placeholder-only actions such as `wait`, `pending`, `TBD`, `等待`, or `待定`: `BLOCKED_ACTION_UNCLEAR`. Case, simple Markdown wrappers, and trailing punctuation do not hide placeholders.
+- Fields may be separated by semicolons or newlines. English `reason:` / `next action:` and Chinese `原因：` / `下一步：` are supported. Short actions are not rejected solely for their length.
+
+Examples:
+
+```text
+reason: API unavailable; next action: API owner restores endpoint and reruns contract test
+原因：接口格式未确认；下一步：产品负责人确认响应字段
 ```
 
-## 边界和限制
+This is a small, deterministic formatting/placeholder check, not natural-language understanding. Passing it does not prove that an owner, dependency, or action is correct. More detailed project policies still require review. Non-strict behavior is unchanged.
 
-- 这是一个工作流 Skill，不是自动替代用户决策的 Agent。
-- Skill 不会自动保证每个任务都应新开会话；它提供切换建议和仓库交接机制。
-- Skill 不会因为任务编号存在就自动扩大实现范围。
-- 项目特有的需求、架构、工具链和验收标准必须写入项目仓库，不能只放在 Skill 中。
-- 提交、推送、删除、发布等外部变更仍需遵守用户授权和项目规则。
+## Workflow
 
-## 验证
+Clarify high-impact decisions, record assumptions with revisit conditions, execute one vertical slice, verify from current evidence, update only the selected mode's artifacts, and stop at the task boundary. `TASK_STATUS.md` is the task-state source of truth; `PROJECT_STATE.md` is navigation; checkpoints are history; evidence records execution facts. Read direct dependencies progressively. Do not let multiple agents concurrently overwrite authoritative state files.
 
-本 Skill 已通过：
+## Health review
 
-- Skill frontmatter 结构验证；
-- Python 脚本语法检查；
-- 新目录初始化测试；
-- 重复初始化不覆盖已有文件测试；
-- 记忆层结构校验测试。
+See [HEALTH_REVIEW.md](HEALTH_REVIEW.md) for the complete review scope, corrected defects, verification commands, and residual risks. A passing local gate is not proof of product acceptance, adversarial filesystem safety, or successful loading in a host application.
+
+## References
+
+Read only what the mode needs: `references/questioning.md`, `artifact-contracts.md`, `task-and-checkpoint.md`, `verification-and-release.md`, `prompt-templates.md`, and `modes.md`.

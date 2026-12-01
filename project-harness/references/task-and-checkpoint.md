@@ -1,58 +1,15 @@
-# Vertical slice and checkpoint template
+# Task and checkpoint
 
-## Vertical-slice definition
+A good slice has one observable outcome, bounded scope, explicit consumers/contracts, independent verification, and a safe stopping point. Read live Git first, then the state, task, acceptance, checkpoint, and direct dependencies.
 
-A task is a good slice when it has:
+For standard/full work crossing sessions, create a checkpoint with:
 
-- one observable outcome;
-- a bounded implementation surface;
-- explicit upstream and downstream contracts;
-- independent verification;
-- a safe stopping point.
+- goal, mode, status, branch and commit baseline;
+- user changes and scope completed/not started;
+- contracts consumed/changed;
+- verification commands, exit codes, versions, and evidence paths;
+- failures by category and repair attempts;
+- remaining acceptance, blocker/external action, next exact action;
+- minimum files for the next session to read.
 
-It may cross layers when that is necessary for a coherent user-visible result. Do not split a provider and its required caller into separately broken commits merely to make task counts look smaller.
-
-## Session-start reading order
-
-1. Live Git status and current commit.
-2. `PROJECT_STATE.md` and the active checkpoint, if any.
-3. The selected `TASK_STATUS.md` row.
-4. The selected acceptance section.
-5. Direct upstream/downstream contracts.
-6. About 3–5 relevant source/test files, then concrete dependencies only as needed.
-
-## Checkpoint template
-
-```markdown
-# <date> <task-id> checkpoint
-
-- Goal:
-- Status:
-- Branch and verified commit baseline:
-- Working-tree/user changes:
-- Scope completed:
-- Scope intentionally not started:
-- Contracts consumed:
-- Contracts produced or changed:
-- Verification commands and exit codes:
-- Test/build/environment versions:
-- Evidence paths:
-- Failures and repair attempts:
-- Remaining acceptance:
-- Blocker and required external action:
-- Next exact action:
-- Minimum files the next session should read:
-```
-
-A finished task still needs a concise checkpoint when another session will depend on its contracts or evidence. For a trivial documentation-only change, a focused state update may be enough.
-
-## Handoff quality check
-
-The next session must be able to answer from the repository:
-
-- what was actually completed;
-- what was only designed or partially verified;
-- which commit/evidence is relevant;
-- what user changes must be preserved;
-- how many retries have occurred;
-- what exact command or decision comes next.
+Do not let multiple agents concurrently overwrite the same state file. Assign task/path ownership or use separate worktrees; integrate and revalidate before changing the authoritative state.
