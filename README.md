@@ -1,4 +1,4 @@
-# Project Harness Skill —— 增强版
+# Project Harness Skill
 
 此版本将简洁的仓库工作流与可执行的安全保障结合起来，提供规模合适的 Lite/Standard/Full 模式、预检、稳妥的脚手架初始化、严格的结构验证，以及可记录的验证证据。
 
