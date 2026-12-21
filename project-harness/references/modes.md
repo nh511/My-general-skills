@@ -1,34 +1,15 @@
-# Modes and risk policy
+# Choosing a repository layout
 
-## Lite
+Layout controls persistent files. Task risk controls checks. The user's request and applicable permissions determine what may be done. Keep these decisions independent.
 
-Use for a bounded low-risk change. Do not create the full memory layer. Report:
+Reuse the existing layout. An untracked local fix needs no new files for tracking, even in a large repository. If a user requests continuity and an existing issue or note suffices, update it. If a repository needs new tracking, choose the smallest layout consistent with that request.
 
-- goal and non-goal;
-- files/scope changed;
-- minimal acceptance;
-- verification command/result;
-- remaining limitation.
+- Lite tracks a single task in `TASK.md`.
+- Standard tracks multiple tasks across sessions with `PROJECT_BRIEF.md`, `TASK_STATUS.md`, `PROJECT_STATE.md` and `DECISIONS.md`.
+- Full adds project rules, plans, contracts, release evidence and environment handoff for coordinated work.
 
-## Standard
+For setup only, use `scripts/init_harness.py ROOT --mode lite|standard|full --dry-run` with one selected mode, then omit `--dry-run` to create missing files. Inspect collisions. Avoid `--mode auto` heuristics for individual tasks. Preserve the manifest. Never use `--force` to migrate. Resolve competing task records before writing them. Continue independent work if setup is blocked.
 
-Use for a feature, bug fix, or change spanning multiple files. Maintain a task row and project state. Create a checkpoint only when work crosses sessions or has a blocker.
+Fill known facts from the request and repository. Review generated placeholders yourself, keep unresolved product decisions visible, and avoid inventing confirmation. For ownership see [artifact contracts](artifact-contracts.md). For user examples see [prompts](prompt-templates.md).
 
-## Full
-
-Use for multi-phase, public API, persistence, security/privacy, release, migration, multi-agent, or high-cost work. Use contracts, evidence, environment handoff, phase gates, and explicit user decisions.
-
-## Risk classification
-
-- **low**: reversible, local, no public behavior or data changes;
-- **medium**: multiple modules, user-visible behavior, or dependency changes;
-- **high**: security, privacy, public API, persistence, migration, release, cost, or irreversible behavior.
-
-If risk rises, pause and propose moving to a higher mode. Do not silently create a large documentation layer for a low-risk task.
-
-## Exit conditions
-
-- Lite ends after the minimal meaningful verification and concise report.
-- Standard ends after task acceptance, required tests, state update, and (if needed) checkpoint.
-- Full ends at the phase/task boundary with evidence and the next authorized action.
-- A maintenance project may freeze its plan; no cross-session need means no mandatory environment handoff.
+Use `scripts/preflight.py ROOT --json` for uncertain project boundaries or toolchains. Check that the Git root belongs to the project. Scope inspection to the target if the Git root is a broad parent. Outside Git, use filesystem facts only.

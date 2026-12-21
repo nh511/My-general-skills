@@ -1,17 +1,7 @@
-# Prompt templates
+# Sample requests
 
-## Lite
-
-Use project-harness in lite mode. Goal: <small change>. Do not initialize the full memory layer. Implement only this change, run the smallest meaningful check, report scope and result, then stop.
-
-## Standard task
-
-Use project-harness in standard mode. Project: <path>. Task: <id/name>. Check live Git and user changes, read the task acceptance and direct dependencies, implement and verify only this slice, update state/checkpoint if needed, then stop.
-
-## Full bootstrap
-
-Use project-harness in full bootstrap mode. Project: <path>. Clarify purpose, MVP, non-goals, constraints, and acceptance before business implementation. Confirm the plan, then create only necessary artifacts.
-
-## Handoff/review
-
-Use project-harness to review or resume <task>. Recheck Git, environment, dependencies, and evidence. Distinguish verified facts from history and report the next authorized action. Do not reset attempt counts or broaden scope.
+- Local change — Use $project-harness to fix the empty search result label and check the affected view.
+- Resume — Use $project-harness to continue TASK-042 through its remaining acceptance checks.
+- Setup — Use $project-harness to set up Standard tracking for the import feature described in the issue.
+- Review gate — Use $project-harness to draft a migration plan. Wait for my approval before changing data.
+- Handoff — Use $project-harness to record where we stopped and the next action for another session.

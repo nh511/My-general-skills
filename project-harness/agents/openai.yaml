@@ -1,6 +1,6 @@
 interface:
   display_name: "Project Harness"
-  short_description: "Right-sized planning, verified tasks, and safe handoffs"
-  default_prompt: "Use $project-harness for this task. Choose the smallest safe mode and preserve user changes."
+  short_description: "Resume project tasks and verify changes with less overhead"
+  default_prompt: "Use $project-harness to complete this request and keep relevant project memory current."
 policy:
   allow_implicit_invocation: false

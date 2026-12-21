@@ -1,7 +1,10 @@
-# Requirements clarification
+# Clarification
 
-Ask only questions that can change the current plan. Start with purpose, primary user flow, MVP/non-goals, constraints, acceptance, and decision ownership. Classify unknowns as `confirm`, `assumption`, `investigation`, or `deferred`.
+For a new product, extract the primary user flow, constraints and observable success from what is already known. Fill gaps only as they become relevant. An uninitialized repository alone gives no reason to interview the user.
 
-Use a small batch. Stop when the purpose and primary flow are clear, MVP and non-goals are explicit, constraints and acceptance are testable, and high-impact choices have an owner. Confirm the summary before writing durable plans unless the user already confirmed it.
+- A repository fact, such as which test command to run, calls for inspection.
+- A reversible choice, such as matching adjacent button spacing, calls for action.
+- A consequential ambiguity, such as whether cancelling an order refunds payment, calls for a focused question if no existing contract resolves it.
+- A later decision, such as hosting during local prototyping, can wait.
 
-Do not restart the full interview for a local bug fix. If a request changes persistence, security, public behavior, cost, migration, or architecture, run a focused clarification pass.
+Ask about the concrete consequence. Give the recommended option and its tradeoff. Skip plan approval unless explicitly required. Reopen an answered question only when new facts invalidate the answer.
